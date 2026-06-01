@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한국어 친구 미션 · Nhiệm vụ kết bạn tiếng Hàn</title>
+<style>
+  :root{
+    --bg:#fff7ed; --card:#ffffff; --ink:#1f2937; --sub:#6b7280;
+    --brand:#f97316; --brand2:#fb923c; --accent:#2563eb; --good:#16a34a;
+    --soft:#fff1e6; --line:#fed7aa; --shadow:0 10px 30px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#ffedd5, var(--bg));
+    color:var(--ink); min-height:100vh; line-height:1.5;
+  }
+  .topbar{
+    position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;
+    padding:10px 14px;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .brandmark{font-weight:800;font-size:18px;color:var(--brand);display:flex;align-items:center;gap:8px}
+  .brandmark .dot{width:12px;height:12px;border-radius:50%;background:var(--brand)}
+  .spacer{flex:1}
+  .pill{
+    border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;
+    font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:6px;
+  }
+  .pill.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .wrap{max-width:880px;margin:0 auto;padding:18px 16px 80px}
+  .progress{display:flex;gap:6px;justify-content:center;margin:6px 0 18px}
+  .progress .seg{height:8px;width:38px;border-radius:999px;background:var(--line)}
+  .progress .seg.on{background:var(--brand)}
+  .card{
+    background:var(--card);border:1px solid #f3e8df;border-radius:22px;box-shadow:var(--shadow);
+    padding:24px;margin:0 auto;
+  }
+  h1{font-size:28px;margin:.2em 0}
+  h2{font-size:22px;margin:.1em 0}
+  .vi{color:var(--sub);font-size:15px;font-weight:600}
+  .center{text-align:center}
+  .ko-big{font-size:34px;font-weight:800;letter-spacing:-.5px}
+  .rom{color:var(--accent);font-weight:700;font-size:16px}
+  .muted{color:var(--sub);font-size:14px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .grid{display:grid;gap:12px}
+  .btn{
+    appearance:none;border:none;cursor:pointer;border-radius:16px;font-weight:800;
+    font-size:18px;padding:14px 20px;background:var(--brand);color:#fff;box-shadow:0 6px 16px rgba(249,115,22,.35);
+    transition:transform .05s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#fff;color:var(--brand);border:2px solid var(--brand);box-shadow:none}
+  .btn.blue{background:var(--accent);box-shadow:0 6px 16px rgba(37,99,235,.3)}
+  .btn.gray{background:#eef0f3;color:#374151;box-shadow:none}
+  .btn.lg{font-size:22px;padding:18px 26px;border-radius:20px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .speak{
+    border:none;background:var(--soft);color:var(--brand);border-radius:14px;cursor:pointer;
+    font-size:22px;padding:10px 14px;line-height:1;border:1px solid var(--line);
+  }
+  .speak:active{transform:scale(.96)}
+  .choice{
+    border:2px solid #eee;background:#fff;border-radius:18px;padding:16px;cursor:pointer;text-align:center;
+    display:flex;flex-direction:column;gap:6px;align-items:center;font-weight:700;transition:.12s;
+  }
+  .choice .em{font-size:40px;line-height:1}
+  .choice .ko{font-size:18px}
+  .choice .v{font-size:13px;color:var(--sub);font-weight:600}
+  .choice:hover{border-color:var(--brand2)}
+  .choice.sel{border-color:var(--brand);background:var(--soft);box-shadow:0 6px 16px rgba(249,115,22,.18)}
+  .choice.correct{border-color:var(--good);background:#dcfce7}
+  .choice.wrong{border-color:#ef4444;background:#fee2e2}
+  .grid.c2{grid-template-columns:repeat(2,1fr)}
+  .grid.c3{grid-template-columns:repeat(3,1fr)}
+  .grid.c4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:620px){.grid.c4{grid-template-columns:repeat(3,1fr)}.grid.c3{grid-template-columns:repeat(2,1fr)}}
+  input[type=text]{
+    width:100%;font-size:20px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);
+    outline:none;font-weight:700;
+  }
+  input[type=text]:focus{border-color:var(--brand)}
+  .label{font-weight:800;font-size:17px;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .field{margin:18px 0}
+  .sentence{
+    background:var(--soft);border:1px dashed var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .sentence .ko{font-size:22px;font-weight:800}
+  .avatarpick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .ava{font-size:34px;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    border:3px solid #eee;cursor:pointer;background:#fff}
+  .ava.sel{border-color:var(--brand);background:var(--soft)}
+  .friendcard{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;margin-bottom:14px}
+  .friendcard h3{margin:0 0 6px;font-size:20px;display:flex;align-items:center;gap:8px}
+  .tag{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:999px;
+    padding:5px 10px;margin:3px 4px 0 0;font-size:14px;font-weight:700}
+  .stars{font-size:30px;letter-spacing:4px;text-align:center;margin:8px 0}
+  .footernav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+  .hint{background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:12px 14px;color:#1e3a8a;font-size:14px;margin-top:14px}
+  .teacher{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:24px;overflow:auto}
+  .teacher.open{display:flex}
+  .teacher .box{background:#fff;max-width:760px;width:100%;border-radius:20px;padding:26px;box-shadow:var(--shadow)}
+  .teacher h2{color:var(--brand)}
+  .teacher table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  .teacher td,.teacher th{border:1px solid #eee;padding:8px;text-align:left;vertical-align:top}
+  .teacher th{background:var(--soft)}
+  .small{font-size:13px}
+  .celebrate{font-size:54px;text-align:center;animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+  .hide{display:none!important}
+  .badge{display:inline-block;background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brandmark"><span class="dot"></span> 친구 미션 <span class="muted" style="font-weight:600">· Kết bạn</span></div>
+  <div class="spacer"></div>
+  <button class="pill" id="easyBtn" onclick="toggleEasy()">🟢 쉬운 모드</button>
+  <button class="pill" onclick="openTeacher()">👩‍🏫 교사</button>
+  <button class="pill" onclick="resetAll()">↺ 처음</button>
+</div>
+
+<div class="wrap">
+  <div class="progress" id="prog"></div>
+  <div id="screen"></div>
+</div>
+
+<!-- 교사 가이드 -->
+<div class="teacher" id="teacher" onclick="if(event.target===this)closeTeacher()">
+  <div class="box">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2>👩‍🏫 교사용 안내 (50분)</h2>
+      <button class="btn gray" onclick="closeTeacher()">닫기</button>
+    </div>
+    <p class="small"><b>대상</b> 베트남어권 학생 4명(한국어 1명 우수, 3명 초급) · <b>주제</b> 자기소개·친구 알아가기</p>
+    <div class="hint" style="margin-top:6px">
+      <b>핵심 협동 원리:</b> 모든 문제의 정답은 <u>친구 본인만 알고 있는 개인 정보</u>입니다.
+      한국어를 잘하는 학생도 친구에게 직접 묻지 않으면 ‘친구 퀴즈’를 풀 수 없으므로, 한 명이 독점할 수 없습니다.
+      베트남어로 의논해도 좋지만, 묻고 답하는 순간은 한국어(음성 버튼 활용)로 합니다.
+    </div>
+    <table>
+      <tr><th>단계</th><th>시간</th><th>교사 동선 · 멘트</th></tr>
+      <tr><td>① 인사</td><td>5분</td><td>다 같이 화면의 🔊를 누르고 “안녕하세요/만나서 반가워요”를 따라 말하기. 교사가 먼저 시범.</td></tr>
+      <tr><td>② 내 카드 만들기</td><td>12분</td><td>각자 크롬북에서 나라·나이·좋아하는 것 선택 → 문장 음성 듣기. 초급생은 그림+베트남어로 선택, 우수생은 ‘쉬운 모드’를 끄고 직접 입력에 도전.</td></tr>
+      <tr><td>③ 친구 인터뷰 ★</td><td>18분</td><td><b>가장 중요.</b> 자리에서 일어나 친구 3명에게 직접 질문하고 답을 골라 기록. 우수생은 ‘통역 도우미’로 초급생 옆에서 질문을 도와줌(대신 답해주지는 않기).</td></tr>
+      <tr><td>④ 친구 퀴즈</td><td>10분</td><td>내가 인터뷰한 친구 정보로 퀴즈 풀기. 모르면 다시 친구에게 물어보게 유도(=추가 발화 기회). 별을 모아 ‘우리 반 목표’ 달성.</td></tr>
+      <tr><td>⑤ 우리 반</td><td>5분</td><td>각자 모은 ‘우리 반 친구들’ 카드를 발표. 다음 차시 예고로 마무리.</td></tr>
+    </table>
+    <p class="small"><b>우수 학생(통역사) 운영 팁:</b> ‘통역 도우미’ 역할 배지를 주되, 본인 카드·인터뷰·퀴즈는 똑같이 수행하게 합니다. 도움은 “질문을 대신 읽어주기/뜻 설명”까지, 답은 친구가 직접 말하도록.</p>
+    <p class="small"><b>크롬북 실행:</b> 이 HTML 파일을 각 크롬북 크롬에서 열면 끝(인터넷 불필요, 데이터는 기기 안에만 저장). 한 주소로 배포하려면 교사 PC에서
+      <code>python3 -m http.server 8000</code> 실행 후 학생들이 <code>http://[교사PC IP]:8000</code> 접속.</p>
+    <p class="small"><b>5차시 연계:</b> 1교시 자기소개 → 2교시 학교·교실 → 3교시 하루 일과 → 4교시 음식·주문 → 5교시 우리 반 소개 발표. 동봉한 <b>교사가이드_5차시계획.md</b> 참고.</p>
+  </div>
+</div>
+
+<script>
+/* ====================== 데이터 (DATA) ====================== */
+/* 다음 차시 제작 시 이 부분만 바꾸면 됩니다. */
+const COUNTRIES = [
+  {ko:'베트남', vi:'Việt Nam', flag:'🇻🇳', rom:'be-teu-nam'},
+  {ko:'한국',   vi:'Hàn Quốc', flag:'🇰🇷', rom:'han-guk'},
+  {ko:'중국',   vi:'Trung Quốc', flag:'🇨🇳', rom:'jung-guk'},
+  {ko:'일본',   vi:'Nhật Bản', flag:'🇯🇵', rom:'il-bon'},
+  {ko:'태국',   vi:'Thái Lan', flag:'🇹🇭', rom:'tae-guk'},
+  {ko:'필리핀', vi:'Philippines', flag:'🇵🇭', rom:'pil-li-pin'},
+  {ko:'캄보디아', vi:'Campuchia', flag:'🇰🇭', rom:'kam-bo-di-a'},
+  {ko:'미국',   vi:'Mỹ', flag:'🇺🇸', rom:'mi-guk'}
+];
+const LIKES = [
+  {ko:'음식', vi:'đồ ăn', em:'🍜', josa:'을', rom:'eum-sik'},
+  {ko:'케이팝', vi:'K-pop', em:'🎤', josa:'을', rom:'ke-i-pap'},
+  {ko:'축구', vi:'bóng đá', em:'⚽', josa:'를', rom:'chuk-gu'},
+  {ko:'게임', vi:'trò chơi', em:'🎮', josa:'을', rom:'ge-im'},
+  {ko:'노래', vi:'ca hát', em:'🎵', josa:'를', rom:'no-rae'},
+  {ko:'춤', vi:'nhảy múa', em:'💃', josa:'을', rom:'chum'},
+  {ko:'영화', vi:'phim', em:'🎬', josa:'를', rom:'yeong-hwa'},
+  {ko:'운동', vi:'thể thao', em:'🏃', josa:'을', rom:'un-dong'},
+  {ko:'그림', vi:'vẽ tranh', em:'🎨', josa:'을', rom:'geu-rim'},
+  {ko:'책', vi:'sách', em:'📚', josa:'을', rom:'chaek'},
+  {ko:'음악', vi:'âm nhạc', em:'🎧', josa:'을', rom:'eu-mak'},
+  {ko:'만화', vi:'truyện tranh', em:'📖', josa:'를', rom:'man-hwa'}
+];
+/* 고등학생 연령대(고유어 수사) */
+const AGES = [
+  {n:14, w:'열네'},{n:15, w:'열다섯'},{n:16, w:'열여섯'},
+  {n:17, w:'열일곱'},{n:18, w:'열여덟'},{n:19, w:'열아홉'},{n:20, w:'스무'}
+];
+const AVATARS = ['🦊','🐯','🐰','🐶','🐱','🐼','🐧','🦁','🐵','🐢'];
+
+const GREETINGS = [
+  {ko:'안녕하세요', rom:'an-nyeong-ha-se-yo', vi:'Xin chào'},
+  {ko:'만나서 반가워요', rom:'man-na-seo ban-ga-wo-yo', vi:'Rất vui được gặp bạn'}
+];
+const QUESTIONS = {
+  name:    {ko:'이름이 뭐예요?', rom:'i-reum-i mwo-ye-yo?', vi:'Tên bạn là gì?'},
+  country: {ko:'어느 나라에서 왔어요?', rom:'eo-neu na-ra-e-seo wa-sseo-yo?', vi:'Bạn đến từ nước nào?'},
+  age:     {ko:'몇 살이에요?', rom:'myeot sal-i-e-yo?', vi:'Bạn bao nhiêu tuổi?'},
+  likes:   {ko:'무엇을 좋아해요?', rom:'mu-eo-seul jo-a-hae-yo?', vi:'Bạn thích gì?'}
+};
+
+/* ====================== 상태 (STATE) ====================== */
+const STEPS = ['home','greet','card','interview','quiz','class'];
+let state = {
+  easy:true,
+  step:'home',
+  me:{avatar:'🦊', name:'', country:null, age:null, likes:[]},
+  friends:[],            // {avatar,name,country,age,likes:[]}
+  fIdx:0,                // 현재 인터뷰 중인 친구 번호
+  fDraft:null,
+  quiz:{items:[], i:0, score:0, answered:false}
+};
+try{const s=localStorage.getItem('chinguMission'); if(s) state=Object.assign(state,JSON.parse(s));}catch(e){}
+function save(){try{localStorage.setItem('chinguMission',JSON.stringify(state));}catch(e){}}
+
+/* ====================== 음성 (TTS) ====================== */
+function speak(text, lang){
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=lang||'ko-KR'; u.rate=0.92; u.pitch=1.05;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+try{ window.speechSynthesis.getVoices(); }catch(e){}
+
+/* ====================== 공용 UI 조각 ====================== */
+function spk(text){ return `<button class="speak" onclick="speak('${text.replace(/'/g,"\\'")}')">🔊</button>`; }
+function viLine(t){ return state.easy ? `<div class="vi">${t}</div>` : ''; }
+function romLine(t){ return state.easy ? `<span class="rom">[${t}]</span>` : ''; }
+
+function setProgress(){
+  const idx=STEPS.indexOf(state.step);
+  document.getElementById('prog').innerHTML =
+    STEPS.map((s,i)=>`<div class="seg ${i<=idx?'on':''}"></div>`).join('');
+}
+function go(step){ state.step=step; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* ====================== 화면들 (SCREENS) ====================== */
+function screenHome(){
+  const m=state.me;
+  return `
+  <div class="card center">
+    <div class="celebrate">👋</div>
+    <h1>한국어 친구 미션</h1>
+    <div class="ko-big" style="color:var(--brand)">${GREETINGS[0].ko}! ${spk('안녕하세요')}</div>
+    ${romLine(GREETINGS[0].rom)} ${viLine('Nhiệm vụ kết bạn tiếng Hàn · Xin chào!')}
+    <p class="muted">먼저 내 캐릭터와 이름을 정해요 · Chọn nhân vật và tên của bạn</p>
+
+    <div class="field">
+      <div class="label">내 캐릭터 <span class="vi">· Nhân vật</span></div>
+      <div class="avatarpick">
+        ${AVATARS.map(a=>`<div class="ava ${m.avatar===a?'sel':''}" onclick="pickAvatar('${a}')">${a}</div>`).join('')}
+      </div>
+    </div>
+    <div class="field">
+      <div class="label">내 이름 <span class="vi">· Tên của bạn</span></div>
+      <input type="text" id="nameInput" value="${m.name||''}" placeholder="이름 / Tên..." oninput="setName(this.value)">
+    </div>
+    <button class="btn lg" ${m.name?'':'disabled'} onclick="go('greet')">시작하기 · Bắt đầu →</button>
+  </div>`;
+}
+
+function screenGreet(){
+  return `
+  <div class="card center">
+    <span class="badge">1단계 · Bước 1</span>
+    <h2 style="margin-top:12px">다 같이 인사해요 🙌</h2>
+    ${viLine('Cùng nhau chào hỏi nào!')}
+    <div class="grid" style="margin-top:18px">
+      ${GREETINGS.map(g=>`
+        <div class="sentence" style="justify-content:center">
+          <div>
+            <div class="ko" style="font-size:28px">${g.ko}</div>
+            ${romLine(g.rom)} ${viLine(g.vi)}
+          </div>
+          ${spk(g.ko)}
+        </div>`).join('')}
+    </div>
+    <p class="hint">🔊 버튼을 누르고 <b>친구 얼굴을 보며</b> 따라 말해 보세요.<br>
+      ${state.easy?'Nhấn 🔊 và nói theo, nhìn vào mặt bạn nhé.':''}</p>
+    <div class="footernav">
+      <button class="btn gray" onclick="go('home')">← 뒤로</button>
+      <button class="btn" onclick="go('card')">내 카드 만들기 → · Tạo thẻ</button>
+    </div>
+  </div>`;
+}
+
+function meSentences(){
+  const m=state.me; const out=[];
+  out.push({ko:`저는 ${m.name||'___'}입니다.`, hint:'이름'});
+  if(m.country) out.push({ko:`저는 ${m.country.ko}에서 왔어요.`, hint:'나라'});
+  if(m.age) out.push({ko:`저는 ${m.age.w} 살이에요.`, hint:'나이'});
+  if(m.likes.length){
+    m.likes.forEach(l=> out.push({ko:`저는 ${l.ko}${l.josa} 좋아해요.`, hint:'좋아하는 것'}));
+  }
+  return out;
+}
+
+function screenCard(){
+  const m=state.me;
+  const ready = m.country && m.age && m.likes.length>0;
+  return `
+  <div class="card">
+    <div class="center"><span class="badge">2단계 · Bước 2</span><h2 style="margin-top:12px">내 소개 카드 만들기 ${m.avatar}</h2>
+    ${viLine('Tạo thẻ giới thiệu bản thân')}</div>
+
+    <div class="field">
+      <div class="label">${QUESTIONS.country.ko} ${spk(QUESTIONS.country.ko)} ${viLine(QUESTIONS.country.vi)}</div>
+      <div class="grid c4">
+        ${COUNTRIES.map((c,i)=>`
+          <div class="choice ${m.country&&m.country.ko===c.ko?'sel':''}" onclick="pickCountry(${i})">
+            <div class="em">${c.flag}</div><div class="ko">${c.ko}</div>${state.easy?`<div class="v">${c.vi}</div>`:''}
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label">${QUESTIONS.age.ko} ${spk(QUESTIONS.age.ko)} ${viLine(QUESTIONS.age.vi)}</div>
+      <div class="grid c4">
+        ${AGES.map((a,i)=>`
+          <div class="choice ${m.age&&m.age.n===a.n?'sel':''}" onclick="pickAge(${i})">
+            <div class="em" style="font-size:28px">${a.n}</div><div class="ko">${a.w} 살</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label">${QUESTIONS.likes.ko} ${spk(QUESTIONS.likes.ko)} <span class="vi">(1~3개 · chọn 1-3)</span></div>
+      <div class="grid c4">
+        ${LIKES.map((l,i)=>`
+          <div class="choice ${m.likes.find(x=>x.ko===l.ko)?'sel':''}" onclick="toggleLike(${i})">
+            <div class="em">${l.em}</div><div class="ko">${l.ko}</div>${state.easy?`<div class="v">${l.vi}</div>`:''}
+          </div>`).join('')}
+      </div>
+    </div>
+
+    ${ready?`
+    <div class="field">
+      <div class="label">🎉 내 카드 미리보기 · Thẻ của bạn ${spk(meSentences().map(s=>s.ko).join(' '))}</div>
+      ${meSentences().map(s=>`<div class="sentence"><div class="ko">${s.ko}</div>${spk(s.ko)}</div>`).join('')}
+    </div>`:`<p class="hint">나라·나이·좋아하는 것을 모두 골라 주세요 · Hãy chọn đủ nước, tuổi và sở thích.</p>`}
+
+    <div class="footernav">
+      <button class="btn gray" onclick="go('greet')">← 뒤로</button>
+      <button class="btn" ${ready?'':'disabled'} onclick="startInterview()">친구 인터뷰 → · Phỏng vấn bạn</button>
+    </div>
+  </div>`;
+}
+
+function screenInterview(){
+  const total=3;
+  const n=state.fIdx;
+  const d=state.fDraft||{avatar:'🐰',name:'',country:null,age:null,likes:[]};
+  const ready = d.name && d.country && d.age && d.likes.length>0;
+  return `
+  <div class="card">
+    <div class="center">
+      <span class="badge">3단계 · Bước 3 ★</span>
+      <h2 style="margin-top:12px">친구 ${n+1} / ${total} 인터뷰</h2>
+      ${viLine('Đứng dậy, hỏi bạn và chọn câu trả lời. (Có thể nói tiếng Việt để giúp nhau.)')}
+      <p class="muted">친구에게 직접 물어보세요. 🔊로 질문을 들려줘도 좋아요.</p>
+    </div>
+
+    <div class="field">
+      <div class="label">친구 캐릭터 · Nhân vật của bạn ấy</div>
+      <div class="avatarpick">
+        ${AVATARS.map(a=>`<div class="ava ${d.avatar===a?'sel':''}" onclick="dAvatar('${a}')">${a}</div>`).join('')}
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label">${QUESTIONS.name.ko} ${spk(QUESTIONS.name.ko)} ${viLine(QUESTIONS.name.vi)}</div>
+      <input type="text" value="${d.name||''}" placeholder="친구 이름 / Tên bạn ấy" oninput="dName(this.value)">
+    </div>
+
+    <div class="field">
+      <div class="label">${QUESTIONS.country.ko} ${spk(QUESTIONS.country.ko)} ${viLine(QUESTIONS.country.vi)}</div>
+      <div class="grid c4">
+        ${COUNTRIES.map((c,i)=>`
+          <div class="choice ${d.country&&d.country.ko===c.ko?'sel':''}" onclick="dCountry(${i})">
+            <div class="em">${c.flag}</div><div class="ko">${c.ko}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label">${QUESTIONS.age.ko} ${spk(QUESTIONS.age.ko)} ${viLine(QUESTIONS.age.vi)}</div>
+      <div class="grid c4">
+        ${AGES.map((a,i)=>`
+          <div class="choice ${d.age&&d.age.n===a.n?'sel':''}" onclick="dAge(${i})">
+            <div class="em" style="font-size:28px">${a.n}</div><div class="ko">${a.w} 살</div>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label">${QUESTIONS.likes.ko} ${spk(QUESTIONS.likes.ko)} ${viLine(QUESTIONS.likes.vi)}</div>
+      <div class="grid c4">
+        ${LIKES.map((l,i)=>`
+          <div class="choice ${d.likes && d.likes.find(x=>x.ko===l.ko)?'sel':''}" onclick="dLike(${i})">
+            <div class="em">${l.em}</div><div class="ko">${l.ko}</div>${state.easy?`<div class="v">${l.vi}</div>`:''}
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="footernav">
+      <button class="btn gray" onclick="go('card')">← 내 카드</button>
+      <button class="btn blue" ${ready?'':'disabled'} onclick="saveFriend()">
+        ${n+1<total?'이 친구 저장 → 다음 친구':'이 친구 저장 → 퀴즈로!'}
+      </button>
+    </div>
+    ${state.friends.length?`<p class="muted center" style="margin-top:10px">저장한 친구: ${state.friends.map(f=>f.avatar+f.name).join(' · ')}</p>`:''}
+  </div>`;
+}
+
+function buildQuiz(){
+  const F=state.friends; const items=[];
+  if(!F.length) return items;
+  // 1) 나라 맞히기
+  F.forEach(f=>{
+    if(f.country){
+      const opts=shuffle([f.country, ...sample(COUNTRIES.filter(c=>c.ko!==f.country.ko),2)]);
+      items.push({type:'country', q:`${f.avatar} ${f.name} 씨는 어느 나라에서 왔어요?`,
+        say:`${f.name} 씨는 어느 나라에서 왔어요?`, opts:opts.map(o=>({label:o.flag+' '+o.ko, ok:o.ko===f.country.ko}))});
+    }
+  });
+  // 2) 좋아하는 것 → 누구?
+  F.forEach(f=>{
+    if(f.likes&&f.likes.length){
+      const like=f.likes[0];
+      const others=F.filter(x=>x.name!==f.name);
+      const opts=shuffle([f, ...sample(others,Math.min(2,others.length))]);
+      items.push({type:'who', q:`누가 ${like.ko}${like.josa} 좋아해요? ${like.em}`,
+        say:`누가 ${like.ko}${like.josa} 좋아해요?`, opts:opts.map(o=>({label:o.avatar+' '+o.name, ok:o.name===f.name}))});
+    }
+  });
+  // 3) 나이 맞히기
+  F.forEach(f=>{
+    if(f.age){
+      const pool=AGES.filter(a=>a.n!==f.age.n);
+      const opts=shuffle([f.age, ...sample(pool,2)]);
+      items.push({type:'age', q:`${f.avatar} ${f.name} 씨는 몇 살이에요?`,
+        say:`${f.name} 씨는 몇 살이에요?`, opts:opts.map(o=>({label:o.w+' 살 ('+o.n+')', ok:o.n===f.age.n}))});
+    }
+  });
+  return shuffle(items).slice(0, Math.min(6, items.length));
+}
+
+function screenQuiz(){
+  const Q=state.quiz;
+  if(!Q.items.length){
+    return `<div class="card center"><h2>친구를 먼저 인터뷰해 주세요</h2>
+      ${viLine('Hãy phỏng vấn bạn trước nhé')}
+      <div class="footernav"><span></span><button class="btn" onclick="startInterview()">인터뷰 하러 가기 →</button></div></div>`;
+  }
+  if(Q.i>=Q.items.length){
+    const full=Q.score===Q.items.length;
+    return `
+    <div class="card center">
+      <div class="celebrate">${full?'🏆':'🎉'}</div>
+      <h2>퀴즈 끝! · Hoàn thành!</h2>
+      <div class="stars">${'⭐'.repeat(Q.score)}${'☆'.repeat(Q.items.length-Q.score)}</div>
+      <p style="font-size:20px;font-weight:800">${Q.score} / ${Q.items.length} 점</p>
+      ${viLine('Cùng cộng sao cả lớp với thầy/cô nhé! · 선생님과 함께 우리 반 별을 모아요')}
+      <div class="footernav">
+        <button class="btn gray" onclick="retryQuiz()">↺ 다시 풀기</button>
+        <button class="btn" onclick="go('class')">우리 반 보기 → · Lớp mình</button>
+      </div>
+    </div>`;
+  }
+  const it=Q.items[Q.i];
+  return `
+  <div class="card center">
+    <span class="badge">4단계 · Bước 4</span>
+    <div class="stars" style="font-size:20px">${'⭐'.repeat(Q.score)} <span class="muted">(${Q.i+1}/${Q.items.length})</span></div>
+    <h2 style="margin:10px 0">${it.q} ${spk(it.say)}</h2>
+    ${viLine('Chọn câu trả lời đúng. Không nhớ thì hỏi lại bạn nhé!')}
+    <div class="grid c3" style="margin-top:14px" id="opts">
+      ${it.opts.map((o,i)=>`<div class="choice" onclick="answer(${i})" data-i="${i}"><div class="ko">${o.label}</div></div>`).join('')}
+    </div>
+    ${Q.answered?`<div class="footernav"><span></span><button class="btn" onclick="nextQuiz()">다음 → · Tiếp</button></div>`:
+      `<p class="hint">모르면 친구에게 다시 물어봐도 돼요! · Không nhớ thì hỏi lại bạn!</p>`}
+  </div>`;
+}
+
+function screenClass(){
+  const all=[{...state.me, me:true}, ...state.friends];
+  return `
+  <div class="card">
+    <div class="center"><span class="badge">5단계 · Bước 5</span><h2 style="margin-top:12px">우리 반 친구들 🌟</h2>
+    ${viLine('Các bạn trong lớp mình')}</div>
+    ${all.map(p=>`
+      <div class="friendcard">
+        <h3>${p.avatar||'🙂'} ${p.name||'?'} ${p.me?'<span class="badge">나</span>':''}
+          ${spk(`${p.name} 씨를 소개합니다`)}</h3>
+        <div>
+          ${p.country?`<span class="tag">${p.country.flag} ${p.country.ko}에서 왔어요</span>`:''}
+          ${p.age?`<span class="tag">${p.age.w} 살이에요</span>`:''}
+          ${(p.likes||[]).map(l=>`<span class="tag">${l.em} ${l.ko}${l.josa} 좋아해요</span>`).join('')}
+        </div>
+      </div>`).join('')}
+    <div class="hint center">
+      <b>다음 시간 예고 · Lần sau:</b> 친구와 함께 <b>학교·교실</b>을 배워요! 🏫<br>
+      ${state.easy?'Lần sau: cùng bạn học về trường học và lớp học nhé!':''}
+    </div>
+    <div class="footernav">
+      <button class="btn gray" onclick="go('quiz')">← 퀴즈</button>
+      <button class="btn" onclick="go('home')">처음으로 · Về đầu</button>
+    </div>
+  </div>`;
+}
+
+/* ====================== 렌더 / 라우터 ====================== */
+function render(){
+  setProgress();
+  const map={home:screenHome,greet:screenGreet,card:screenCard,interview:screenInterview,quiz:screenQuiz,class:screenClass};
+  document.getElementById('screen').innerHTML=(map[state.step]||screenHome)();
+  const eb=document.getElementById('easyBtn');
+  eb.textContent = state.easy?'🟢 쉬운 모드':'⚪ 쉬운 모드';
+  eb.classList.toggle('active', state.easy);
+}
+
+/* ====================== 이벤트 핸들러 ====================== */
+function toggleEasy(){ state.easy=!state.easy; save(); render(); }
+function openTeacher(){ document.getElementById('teacher').classList.add('open'); }
+function closeTeacher(){ document.getElementById('teacher').classList.remove('open'); }
+function resetAll(){
+  if(!confirm('처음부터 다시 시작할까요? (내 기록이 지워집니다) · Bắt đầu lại?')) return;
+  state.me={avatar:'🦊',name:'',country:null,age:null,likes:[]};
+  state.friends=[]; state.fIdx=0; state.fDraft=null;
+  state.quiz={items:[],i:0,score:0,answered:false}; state.step='home';
+  save(); render();
+}
+
+function pickAvatar(a){ state.me.avatar=a; save();
+  document.querySelectorAll('.avatarpick .ava').forEach(e=>e.classList.toggle('sel', e.textContent.trim()===a)); }
+function setName(v){ state.me.name=v.trim(); save();
+  const b=document.querySelector('#screen .btn.lg'); if(b) b.disabled=!state.me.name; }
+function pickCountry(i){ state.me.country=COUNTRIES[i]; save(); render(); }
+function pickAge(i){ state.me.age=AGES[i]; save(); render(); }
+function toggleLike(i){
+  const l=LIKES[i]; const arr=state.me.likes; const ix=arr.findIndex(x=>x.ko===l.ko);
+  if(ix>=0) arr.splice(ix,1); else { if(arr.length>=3){alert('최대 3개 · Tối đa 3');return;} arr.push(l); }
+  save(); render();
+}
+
+function startInterview(){ state.fIdx=state.friends.length; state.fDraft={avatar:'🐰',name:'',country:null,age:null,likes:[]}; go('interview'); }
+function dAvatar(a){ state.fDraft.avatar=a; render(); }
+function dName(v){ state.fDraft.name=v.trim(); const b=document.querySelector('#screen .btn.blue'); if(b) b.disabled=!isFriendReady(); }
+function dCountry(i){ state.fDraft.country=COUNTRIES[i]; render(); }
+function dAge(i){ state.fDraft.age=AGES[i]; render(); }
+function dLike(i){
+  const l=LIKES[i]; if(!state.fDraft.likes) state.fDraft.likes=[];
+  const arr=state.fDraft.likes; const ix=arr.findIndex(x=>x.ko===l.ko);
+  if(ix>=0) arr.splice(ix,1); else { if(arr.length>=3){alert('최대 3개 · Tối đa 3');return;} arr.push(l); }
+  render();
+}
+function isFriendReady(){ const d=state.fDraft; return d&&d.name&&d.country&&d.age&&d.likes&&d.likes.length>0; }
+function saveFriend(){
+  if(!isFriendReady()) return;
+  state.friends.push(JSON.parse(JSON.stringify(state.fDraft)));
+  if(state.friends.length>=3){ startQuiz(); }
+  else { state.fIdx=state.friends.length; state.fDraft={avatar:'🐰',name:'',country:null,age:null,likes:[]}; save(); render(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+
+function startQuiz(){ state.quiz={items:buildQuiz(), i:0, score:0, answered:false}; go('quiz'); }
+function retryQuiz(){ state.quiz={items:buildQuiz(), i:0, score:0, answered:false}; render(); }
+function answer(i){
+  const Q=state.quiz; if(Q.answered) return;
+  const it=Q.items[Q.i]; const ok=it.opts[i].ok;
+  Q.answered=true; if(ok) Q.score++;
+  const nodes=document.querySelectorAll('#opts .choice');
+  nodes.forEach((n,idx)=>{ if(it.opts[idx].ok) n.classList.add('correct'); else if(idx===i) n.classList.add('wrong'); });
+  speak(ok?'잘했어요':'다시 들어 보세요');
+  save();
+  setTimeout(()=>render(), 900);
+}
+function nextQuiz(){ state.quiz.i++; state.quiz.answered=false; save(); render(); }
+
+/* ====================== 유틸 ====================== */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function sample(a,n){ return shuffle(a).slice(0,n); }
+
+/* 시작 */
+render();
+</script>
+</body>
+</html>
